@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Decoder System</title>
+
+<style>
+body{
+  margin:0;
+  background:linear-gradient(135deg,#000,#020202,#000);
+  color:#00ff9f;
+  font-family:monospace;
+  overflow-x:hidden;
+}
+
+/* MATRIX BG */
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  z-index:-1;
+}
+
+/* CONTAINER */
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+
+/* CARD */
+.card{
+  background:rgba(0,0,0,0.6);
+  border:1px solid #00ff9f;
+  border-radius:12px;
+  padding:20px;
+  margin-top:20px;
+  backdrop-filter:blur(8px);
+  box-shadow:0 0 20px rgba(0,255,159,0.2);
+}
+
+/* INPUTS */
+input, textarea{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  background:black;
+  color:#00ff9f;
+  border:1px solid #00ff9f;
+}
+
+/* BUTTON */
+button{
+  margin-top:10px;
+  padding:10px;
+  width:100%;
+  background:black;
+  color:#00ff9f;
+  border:1px solid #00ff9f;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#00ff9f;
+  color:black;
+  box-shadow:0 0 10px #00ff9f;
+}
+
+/* TITLE */
+h1,h2,h3{
+  text-align:center;
+}
+
+/* CHAT */
+#chatBox{
+  height:150px;
+  overflow-y:auto;
+  border:1px solid #00ff9f;
+  padding:10px;
+  margin-top:10px;
+}
+
+.msg{margin:5px;}
+.user{color:cyan;}
+.bot{color:yellow;}
+
+#main{display:none;}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div class="card" id="login">
+<h2>🔐 Secure Access</h2>
+<input type="password" id="pass" placeholder="Enter password">
+<button onclick="login()">ENTER SYSTEM</button>
+<p id="msg"></p>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+<div class="card">
+<h1>🟢 SYSTEM ONLINE</h1>
+</div>
+
+<div class="card">
+<h3>💻 Terminal</h3>
+<input id="cmd" placeholder="Enter command...">
+<button onclick="runCmd()">Run Command</button>
+<p id="cmdOut"></p>
+</div>
+
+<div class="card">
+<h3>🔁 Text ⇄ Binary</h3>
+
+<input id="text" placeholder="Enter text">
+<button onclick="toBinary()">Convert to Binary</button>
+<p id="binOut"></p>
+
+<textarea id="bin" placeholder="Enter binary"></textarea>
+<button onclick="toText()">Convert to Text</button>
+<p id="textOut"></p>
+</div>
+
+<div class="card">
+<h3>🌐 Chat System</h3>
+<div id="chatBox"></div>
+<input id="chatInput" placeholder="Type message...">
+<button onclick="sendMsg()">Send</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* LOGIN */
+function login(){
+  let p=document.getElementById("pass").value;
+  if(p==="Vaasudeva_6"){
+    document.getElementById("login").style.display="none";
+    document.getElementById("main").style.display="block";
+    type("ACCESS GRANTED");
+  } else {
+    document.getElementById("msg").innerText="ACCESS DENIED";
+  }
+}
+
+/* TYPE EFFECT */
+function type(text){
+  let i=0;
+  let el=document.getElementById("msg");
+  el.innerText="";
+  let int=setInterval(()=>{
+    el.innerText+=text[i];
+    i++;
+    if(i>=text.length) clearInterval(int);
+  },30);
+}
+
+/* TERMINAL */
+function runCmd(){
+  let cmd=document.getElementById("cmd").value.toLowerCase();
+  let out="";
+
+  if(cmd==="help"){
+    out="help, about, clear, who are you, time, date, secret";
+  }
+  else if(cmd==="about"){
+    out="Binary Decoder System created by a dev";
+  }
+  else if(cmd==="clear"){
+    document.getElementById("cmdOut").innerText="";
+    return;
+  }
+  else if(cmd==="who are you"){
+    out="I am your binary decoding system";
+  }
+  else if(cmd==="time"){
+    out=new Date().toLocaleTimeString();
+  }
+  else if(cmd==="date"){
+    out=new Date().toDateString();
+  }
+  else if(cmd==="secret"){
+    document.body.style.background="darkred";
+    out="SECRET MODE ACTIVATED";
+  }
+  else{
+    out="Unknown command";
+  }
+
+  document.getElementById("cmdOut").innerText=out;
+}
+
+/* ENTER KEY SUPPORT */
+document.getElementById("cmd").addEventListener("keypress",function(e){
+  if(e.key==="Enter") runCmd();
+});
+
+/* TEXT → BINARY */
+function toBinary(){
+  let t=document.getElementById("text").value;
+  let b=t.split("").map(c=>
+    c.charCodeAt(0).toString(2).padStart(8,"0")
+  ).join(" ");
+  document.getElementById("binOut").innerText=b;
+}
+
+/* BINARY → TEXT */
+function toText(){
+  let b=document.getElementById("bin").value;
+  let t=b.split(" ").map(x=>
+    String.fromCharCode(parseInt(x,2))
+  ).join("");
+  document.getElementById("textOut").innerText=t;
+}
+
+/* CHAT */
+function sendMsg(){
+  let input=document.getElementById("chatInput");
+  let msg=input.value;
+
+  addMsg("YOU: "+msg,"user");
+
+  let reply="Processing...";
+  if(msg.toLowerCase().includes("hi")) reply="Hello";
+  else if(msg.includes("binary")) reply="Binary detected";
+  else reply="Message received";
+
+  setTimeout(()=>addMsg("SYS: "+reply,"bot"),400);
+  input.value="";
+}
+
+function addMsg(text,cls){
+  let div=document.createElement("div");
+  div.className="msg "+cls;
+  div.innerText=text;
+  document.getElementById("chatBox").appendChild(div);
+}
+
+/* MATRIX EFFECT */
+const c=document.getElementById("matrix");
+const ctx=c.getContext("2d");
+c.height=window.innerHeight;
+c.width=window.innerWidth;
+
+const letters="01";
+const size=14;
+const cols=c.width/size;
+const drops=Array.from({length:cols}).fill(1);
+
+function draw(){
+  ctx.fillStyle="rgba(0,0,0,0.05)";
+  ctx.fillRect(0,0,c.width,c.height);
+
+  ctx.fillStyle="#00ff9f";
+  ctx.font=size+"px monospace";
+
+  for(let i=0;i<drops.length;i++){
+    let text=letters[Math.floor(Math.random()*letters.length)];
+    ctx.fillText(text,i*size,drops[i]*size);
+
+    if(drops[i]*size>c.height && Math.random()>0.975) drops[i]=0;
+    drops[i]++;
+  }
+}
+
+setInterval(draw,33);
+
+</script>
+
+</body>
+</html>
